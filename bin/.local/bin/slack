@@ -6,4 +6,5 @@
 # Any manual pgrep/focus guard here would swallow that callback. Let Electron do it.
 set -euo pipefail
 
-exec "${HOME}/.local/opt/slack/slack" --no-sandbox "$@"
+# --remote-debugging-port: lo usa ~/.hermes/scripts/slack-watch.py para leer la sesión vía CDP.
+exec "${HOME}/.local/opt/slack/slack" --no-sandbox --remote-debugging-port=9222 "$@"
