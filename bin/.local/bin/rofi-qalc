@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# rofi-qalc — calculadora estilo Spotlight para rofi (script-mode).
+#
+# Escribís una cuenta y Enter → el resultado va al portapapeles
+# y sale una notificación. Motor: qalc (libqalculate).
+#
+# Ops: + - * / ^ (o **) · log/ln/lb · ! factorial · sqrt · % ·
+# unidades ("5 km + 300 m") · incluso ecuaciones ("60x + 30 = 50").
+#
+# Por qué script-mode y no rofi-calc: rofi-calc es un plugin compilado contra
+# el ABI legacy de rofi 1.7.x; tu rofi es 2.0.0 (rewrite) y ese ABI cambió —
+# riesgo de crash no verificado. Un script-mode usa el protocolo estable
+# (rofi-script(5)) y funciona en 1.7 y 2.x.
+#
+# Uso (i3): rofi -show calc -modi "calc:/home/alitoh/.local/bin/rofi-qalc" \
+#           -config ~/.config/rofi/rofidmenu.rasi
+
+set -u
+
+# Decimal determinístico (punto) y sin separadores de miles en la salida.
+# Trade-off: entrada con coma ("2,5") deja de parsear; teclado numérico y
+# pegar en código usan punto, gana la consistencia.
+export LC_NUMERIC=C
+
+# OJO: esta fila debe estar SIN dígitos ni símbolos matemáticos — el theme
+# rofi usa matching fuzzy y "2^10" matchearía la ayuda, dando un path de
+# selección ambiguo. Se protege además en ROFI_RETV=1 abajo.
+HINT="Spotlight calc — escribí una cuenta y Enter (resultado al portapapeles)"
+
+case "${ROFI_RETV:-0}" in
+  0)
+    # lista inicial: una fila permanente y no seleccionable para que rofi no
+    # cierre ("si el script no devuelve entradas, rofi sale")
+    printf '%s\0permanent\x1ftrue\x1fnonselectable\x1ftrue\n' "$HINT"
+    exit 0
+    ;;
+  1)  # seleccionaron una fila: solo puede ser el hint (o nuestro "= N")
+    [ "${*:-}" = "$HINT" ] && exit 0
+    expr_="${*:-}"
+    ;;
+  2)  expr_="${*:-}" ;;   # entrada custom: tu cuenta tipeada
+  *)  exit 0 ;;
+esac
+
+expr_="${expr_#"${expr_%%[![:space:]]*}"}"   # ltrim
+expr_="${expr_%"${expr_##*[![:space:]]}"}"   # rtrim
+[ -z "$expr_" ] && exit 0
+
+# selección de nuestro resultado "= N": ya está copiado → cerrar
+case "$expr_" in
+  =*) exit 0 ;;
+esac
+
+if ! command -v qalc >/dev/null 2>&1; then
+  command -v notify-send >/dev/null 2>&1 && \
+    notify-send -a rofi-qalc "rofi-qalc" "Falta el motor: sudo pacman -S libqalculate xclip"
+  printf '%s\n' "⛔ qalc no instalado — corre: sudo pacman -S libqalculate xclip"
+  exit 0
+fi
+
+# -t terse (solo el resultado, apto para scripts) · --base 10 fuerza decimal
+res="$(qalc -t --base 10 "$expr_" 2>/dev/null)"
+if [ -z "$res" ]; then
+  # error de parseo: NO se copia nada al portapapeles
+  printf '%s\n' "no entendí «${expr_}» — probá: 2^10 · 5! · log(100) · (3+4)*2"
+  exit 0
+fi
+
+# copiar SOLO resultados al portapapeles (xclip, o xsel de respaldo)
+if command -v xclip >/dev/null 2>&1; then
+  printf '%s' "$res" | xclip -selection clipboard 2>/dev/null
+elif command -v xsel >/dev/null 2>&1; then
+  printf '%s' "$res" | xsel --clipboard --input 2>/dev/null
+fi
+command -v notify-send >/dev/null 2>&1 && \
+  notify-send -a rofi-qalc "rofi-qalc = $res" "$expr_"
+
+printf '= %s\n' "$res"
