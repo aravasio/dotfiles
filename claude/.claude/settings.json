@@ -1,5 +1,9 @@
 {
-  "model": "opus[1m]",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "model": "opus",
   "hooks": {
     "Notification": [
       {
@@ -31,8 +35,12 @@
     "command": "~/.claude/statusline.sh",
     "padding": 0
   },
-  "effortLevel": "medium",
+  "enabledPlugins": {
+    "stripe@claude-plugins-official": true
+  },
+  "effortLevel": "low",
   "skipDangerousModePermissionPrompt": true,
   "theme": "auto",
-  "preferredNotifChannel": "notifications_disabled"
+  "preferredNotifChannel": "notifications_disabled",
+  "agentPushNotifEnabled": true
 }
