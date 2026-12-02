@@ -1,5 +1,5 @@
 personality = "pragmatic"
-model = "gpt-5.4-mini"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
 [projects."/home/alitoh"]
 trust_level = "untrusted"
@@ -10,22 +10,41 @@ trust_level = "trusted"
 [projects."/home/alitoh/projects/vmnix"]
 trust_level = "trusted"
 
+[projects."/home/alitoh/projects/iohk/lace-platform"]
+trust_level = "trusted"
+
+[projects."/home/alitoh/projects/perfila"]
+trust_level = "trusted"
+
 [notice]
 hide_full_access_warning = true
+hide_rate_limit_model_nudge = true
 
 [notice.model_migrations]
 "gpt-5.2-codex" = "gpt-5.3-codex"
 "gpt-5.3-codex" = "gpt-5.4"
-"gpt-5.4-mini" = "gpt-5.6-luna"
+"gpt-5.4-mini" = "gpt-6-luna"
 
 [tui]
 theme = "monokai-boosted"
 status_line = ["model-with-reasoning", "context-remaining", "current-dir", "project-root", "git-branch", "five-hour-limit", "weekly-limit", "context-window-size", "used-tokens", "total-input-tokens", "total-output-tokens", "fast-mode"]
+screen_reader_detection_done = true
 
 [tui.model_availability_nux]
 "gpt-5.5" = 4
+"gpt-6.1-sol" = 4
 
 [features]
 js_repl = true
 apps = true
 prevent_idle_sleep = true
+
+[mcp_servers.atlassian]
+url = "https://mcp.atlassian.com/v1/mcp"
+
+[marketplaces.openai-bundled]
+source_type = "local"
+source = "/home/alitoh/.codex/.tmp/bundled-marketplaces/openai-bundled"
+
+[plugins."visualize@openai-bundled"]
+enabled = true
