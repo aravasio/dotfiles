@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# i3blocks: WhatsApp badge (Slack-like tray).
+# Unread count comes from the window title "(N) WhatsApp" (web.whatsapp.com).
+# Click (1) toggle show/hide · middle (2) pkill instance · right (3) help.
+set -euo pipefail
+
+CLASS="WhatsApp"
+ICON='\uf087'                       # nf-fa-phone
+IDLE="#8a8f9c"                      # running, sin novedades
+ALERT="#ff6ac1"                     # unread > 0 (monokai pink)
+OFF="#5b6070"                       # no está corriendo
+
+if [[ -n "${BLOCK_BUTTON:-}" ]]; then
+  case "${BLOCK_BUTTON}" in
+    1) exec "${HOME}/.config/i3/scripts/webapp" toggle "${CLASS}" -- "${HOME}/.local/bin/whatsapp" ;;
+    2) exec "${HOME}/.config/i3/scripts/webapp" kill "${CLASS}" ;;
+    3) notify-send -t 6000 "WhatsApp badge" "izq: abrir/esconder · medio: matar instancia (pkill) · der: esta ayuda
+notif = número en el título '(N) WhatsApp'; si la ventana muere, volvé con mod+c." ;;
+  esac
+fi
+
+title=$(i3-msg -t get_tree | jq -r --arg c "${CLASS}" '.. | objects |
+  select((.window_properties.class? == $c) and (.window != null)) | .name' | head -n1)
+
+if [[ -z "${title}" ]]; then
+  printf '%b\n%s\n' "${ICON}" "${OFF}"
+  exit 0
+fi
+
+clean=$(printf '%s' "${title}" | sed -E 's/ — Mozilla Firefox$//; s/ — WhatsApp$//')
+n=$(printf '%s' "${clean}" | sed -nE 's/^\(([0-9]+)\).*/\1/p; s/^.* \(([0-9]+)\)$/\1/p')
+
+if [[ -n "${n}" && "${n}" != "0" ]]; then
+  printf '%b %s\n%s\n' "${ICON}" "${n}" "${ALERT}"
+else
+  printf '%b\n%s\n' "${ICON}" "${IDLE}"
+fi

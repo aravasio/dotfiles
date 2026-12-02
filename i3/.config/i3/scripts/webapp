@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# webapp: tray behavior estilo Slack SOLO para WhatsApp (Firefox app-mode).
+#   webapp open   CLASS -- <launch...>   mostrar/enfocar si vive, si no lanzar
+#   webapp hide                          WhatsApp enfocada -> scratchpad; TODO lo demas -> kill real
+#   webapp toggle CLASS -- <launch...>   visible -> esconder ; oculta/ausente -> mostrar/lanzar
+#   webapp kill   CLASS                  pkill de la instancia por perfil (webapps.json)
+# NOTA: solo WhatsApp se esconde en scratchpad; YouTube/Music/UniFi mueren con mod+q normal.
+set -euo pipefail
+
+CONF="${HOME}/.config/aiuda/webapps.json"
+
+wa_exists()  { xdotool search --class "$1" 2>/dev/null | grep -q .; }
+wa_visible() { xdotool search --onlyvisible --class "$1" 2>/dev/null | grep -q .; }
+wa_profile() { jq -r --arg c "$1" '.webapps[] | select(.class == $c) | .profile' "${CONF}" 2>/dev/null || true; }
+
+# El scratchpad muestra SIEMPRE flotando (asi funciona i3) -> forzar tile al volver.
+wa_show() { i3-msg "[class=\"$1\"] scratchpad show; [class=\"$1\"] floating disable" >/dev/null; }
+
+case "${1:-}" in
+  open)
+    cls="$2"; shift 2
+    if wa_exists "${cls}"; then
+      if wa_visible "${cls}"; then
+        i3-msg "[class=\"${cls}\"] focus" >/dev/null
+      else
+        wa_show "${cls}"
+      fi
+      exit 0
+    fi
+    exec "$@"
+    ;;
+  hide)
+    # SOLO WhatsApp se esconde; cualquier otra ventana -> i3 kill de verdad.
+    wid=$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | awk '{print $NF}')
+    cls=$(xprop -id "${wid}" WM_CLASS 2>/dev/null | awk -F'"' '{print $4}')
+    if [[ "${cls}" == "WhatsApp" ]]; then
+      i3-msg move scratchpad >/dev/null
+    else
+      i3-msg kill
+    fi
+    ;;
+  toggle)
+    cls="$2"; shift 2
+    if wa_exists "${cls}"; then
+      if wa_visible "${cls}"; then
+        i3-msg "[class=\"${cls}\"] move scratchpad" >/dev/null
+      else
+        wa_show "${cls}"
+      fi
+      exit 0
+    fi
+    exec "$@"
+    ;;
+  kill)
+    cls="$2"
+    prof="$(wa_profile "${cls}")"
+    [[ -n "${prof}" ]] && pkill -f "${prof}" || true
+    ;;
+  *)
+    echo "usage: webapp open|hide|toggle|kill" >&2
+    exit 1
+    ;;
+esac

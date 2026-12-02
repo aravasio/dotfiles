@@ -150,16 +150,16 @@ bindcode $mod+Shift+90   move container to workspace  $ws10
 mode "resize" {
         # These bindings trigger as soon as you enter the resize mode
         # i/j/k/l -> up/left/down/right
-        bindsym i resize grow height 10 px or 10 ppt
-        bindsym j resize shrink width 10 px or 10 ppt
-        bindsym k resize shrink height 10 px or 10 ppt
-        bindsym l resize grow width 10 px or 10 ppt
+        bindsym i resize grow height 2 px or 2 ppt
+        bindsym j resize shrink width 2 px or 2 ppt
+        bindsym k resize shrink height 2 px or 2 ppt
+        bindsym l resize grow width 2 px or 2 ppt
 
         # same bindings, but for the arrow keys
-        bindsym Left resize shrink width 10 px or 10 ppt
-        bindsym Down resize shrink height 10 px or 10 ppt
-        bindsym Up resize grow height 10 px or 10 ppt
-        bindsym Right resize grow width 10 px or 10 ppt
+        bindsym Left resize shrink width 2 px or 2 ppt
+        bindsym Down resize shrink height 2 px or 2 ppt
+        bindsym Up resize grow height 2 px or 2 ppt
+        bindsym Right resize grow width 2 px or 2 ppt
 
         # back to normal: Enter or Escape
         bindsym Return mode "default"
@@ -178,8 +178,8 @@ bindsym $mod+r mode "resize"
 bindsym $mod+Return exec --no-startup-id /home/alitoh/.local/bin/kitty-randtheme
 bindsym $mod+Shift+Return exec --no-startup-id kitty
 
-# kill focused window
-bindsym $mod+q kill
+# kill focused window (WhatsApp se esconde al scratchpad y el badge la revive; el resto muere normal)
+bindsym $mod+q exec --no-startup-id ~/.config/i3/scripts/webapp hide
 
 # exit-menu
 bindsym $mod+Shift+e exec --no-startup-id ~/.config/i3/scripts/powermenu
@@ -656,7 +656,10 @@ strip_workspace_numbers yes
 bindsym $mod+space exec --no-startup-id rofi -modi drun -show drun \
         -config ~/.config/rofi/rofidmenu.rasi
 
-## rofi bindings for window menu
+## rofi bindings: live calculator (Spotlight math, motor qalc, script-mode rofi 2.x safe)
+bindsym $mod+Ctrl+space exec --no-startup-id \
+        rofi -show calc -modi "calc:/home/alitoh/.local/bin/rofi-qalc" \
+        -config ~/.config/rofi/rofidmenu.rasi
 
 bindsym $mod+t exec --no-startup-id rofi -show window \
         -config ~/.config/rofi/rofidmenu.rasi

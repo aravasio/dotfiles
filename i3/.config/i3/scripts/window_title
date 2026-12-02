@@ -48,6 +48,7 @@ if [[ "${wm_class}" == *'"Music"'* ]]; then
     title=$(printf "%s" "${raw_title}" | sed -E \
     -e 's/ - Mozilla Firefox$//' \
     -e 's/ -- Mozilla Firefox$//' \
+    -e 's/ — Mozilla Firefox$//' \
     -e 's/ \| YouTube Music$//' \
     -e 's/ - YouTube Music$//' \
     -e 's/ -- YouTube Music$//' \
@@ -64,6 +65,7 @@ if [[ "${wm_class}" == *'"WhatsApp"'* ]]; then
   title=$(printf "%s" "${raw_title}" | sed -E \
     -e 's/ - Mozilla Firefox$//' \
     -e 's/ -- Mozilla Firefox$//' \
+    -e 's/ — Mozilla Firefox$//' \
     -e 's/ \| WhatsApp$//' \
     -e 's/ - WhatsApp$//' \
     -e 's/ -- WhatsApp$//' \

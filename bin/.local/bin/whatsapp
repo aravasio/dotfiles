@@ -6,7 +6,9 @@ URL="https://web.whatsapp.com/"
 
 mkdir -p "${PROFILE_DIR}/chrome"
 
-exec /usr/lib/firefox/firefox \
+# Idempotente: si la instancia ya vive (aunque esté escondida en scratchpad),
+# solo mostrarla; si no, lanzar Firefox app-mode nuevo.
+exec "${HOME}/.config/i3/scripts/webapp" open WhatsApp -- /usr/lib/firefox/firefox \
   --no-remote \
   --new-instance \
   --class WhatsApp \
