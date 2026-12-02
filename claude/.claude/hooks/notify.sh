@@ -45,6 +45,10 @@ set_urgent() {  # set_urgent <0|1>
   DISPLAY="${DISPLAY:-:0}" xdotool set_window --urgency "$1" "$WINDOWID" >/dev/null 2>&1 || true
 }
 
+# No i3 session (e.g. sitting at the login greeter): skip notify-send, or
+# D-Bus activates dunst.service with no display and the unit ends up failed.
+have_i3() { pgrep -u "$(id -u)" -x i3 >/dev/null 2>&1; }
+
 SOUNDS=/usr/share/sounds/freedesktop/stereo
 
 case "$event" in
@@ -53,7 +57,7 @@ case "$event" in
     tab_color "#ffa41f"
     set_urgent 1
     if (( SKIP_IF_FOCUSED )) && is_focused; then exit 0; fi
-    notify-send -a "Claude Code" -u critical \
+    have_i3 && notify-send -a "Claude Code" -u critical \
       -i dialog-question \
       "󰭹  Claude needs you" "${message:-waiting for input} — $project"
     ding "$SOUNDS/message.oga"
@@ -64,7 +68,7 @@ case "$event" in
     tab_color NONE
     set_urgent 0
     if (( SKIP_IF_FOCUSED )) && is_focused; then exit 0; fi
-    notify-send -a "Claude Code" -u normal \
+    have_i3 && notify-send -a "Claude Code" -u normal \
       -i dialog-information \
       "  Claude done" "$project"
     ding "$SOUNDS/complete.oga"
