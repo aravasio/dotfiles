@@ -8,12 +8,12 @@ Machine facts for AI agents on host `Titan`. Project rules → repo AGENTS.md.
 
 ## Hardware (static — live: `system-report`)
 
-CPU Ryzen 9 9950X3D 16C/32T · RAM 32GB (30Gi usable, no swap) · GPU RTX 3070 8GB (NVIDIA proprietary) · 2x1TB NVMe (root LS `nvme1n1p2` /, data Corsair MP700 `nvme0n1`) · MON DP-0 3440x1440@165Hz · NET wlan0 + tailscale0 · AUDIO HDMI → LC34G55T · user `alitoh`
+CPU Ryzen 9 9950X3D 16C/32T · RAM 64GB (4 DIMMs, 60Gi usable, no swap) · GPU RTX 3070 8GB (NVIDIA `nvidia-open-dkms`) · 2x1TB NVMe (root LS `nvme1n1p2` /, data Corsair MP700 `nvme0n1`) · MON DP-0 3440x1440@165Hz · NET wlan0 + tailscale0 · AUDIO HDMI → LC34G55T · user `alitoh`
 Static specs are baked; dynamic stuff (disk free, load, GPU temp) = one command: `system-report`.
 
 ## Software
 
-EndeavourOS · X11 · kernel 7.x rolling (re-check: `uname -r`) · i3 `$mod`=Mod4/Super, ~87 binds, i3blocks bar · picom v12 · kitty · zsh+OMZ · dunst · rofi · feh · i3lock
+EndeavourOS · X11 · kernel 7.x rolling (re-check: `uname -r`) · i3 `$mod`=Mod4/Super, ~140 binds, i3blocks bar · picom v13 · kitty · zsh+OMZ · dunst · rofi · feh · i3lock
 
 **Packages: `yay` first, `pacman` fallback, never apt.** `sudo` needs password agents lack — never write a plan depending on installing. Configs must degrade when tool absent.
 
@@ -31,7 +31,7 @@ Any new color: use these hexes.
 2. **`~/.config/kitty/theme.conf` = symlink** cycled by kitty-theme-next/prev (`ctrl+shift+]`/`[`, globs `*[mM]onokai*.conf`). Never put colors in kitty.conf — overrides every cycled theme. Add `Monokai_*.conf` instead.
 3. **i3 colors live between `# THEME BLOCK START/END`** in `~/.config/i3/config`, sourced from `~/.config/i3/themes/*.conf`. Edit theme files, not the block. `random-theme` swap disabled (exec commented). `~/.config/i3/theme.conf` included by nothing — ignore.
 4. **i3 reload/restart re-runs `exec_always`** → picom+dunst restart. Expected; don't reload casually on a busy screen.
-5. **picom v12 `animations` = CONFIRMED cause of 2026-07-26 desktop freezes** (3/3 boots with it, 0 without — GLX+NVIDIA). Stripped from all presets (originals in `~/.cleanup-quarantine-*`). Do NOT reintroduce unless user asks + fresh A/B test.
+5. **picom `animations` = CONFIRMED cause of 2026-07-26 desktop freezes** (v12.5, 3/3 boots with it, 0 without — GLX+NVIDIA). Stripped from all presets (originals in `~/.cleanup-quarantine-*`). Untested on v13. Do NOT reintroduce unless user asks + fresh A/B test.
 6. **`reload-picom`/`reload-dunst`/`reload-i3` = zsh aliases only** (`~/.config/zsh/40-aliases.zsh`), useless for agents. Use `picom-preset <name>` / `pkill dunst; dunst &`.
 7. **picom `rules` block mutually exclusive** with standalone options (`blur-background-exclude`, `shadow-exclude`, `opacity-rule`, `inactive-opacity`, `focus-exclude`, `wintypes`). Adding `rules` silently disables all.
 8. **`~/.config/picom/picom.conf` = symlink → `presets/`**, switched by `picom-preset` (`$mod+]`/`[` cycle, `$mod+Shift+p` rofi menu). Edit the preset you're on (`picom-preset current`). Standalone presets: libconfig rejects duplicate keys, no base+override.

@@ -6,8 +6,8 @@
 echo "== $(hostname): static =="
 cat <<'EOF'
 CPU    Ryzen 9 9950X3D 16C/32T
-RAM    32GB (30Gi usable, no swap)
-GPU    RTX 3070 8GB (NVIDIA proprietary)
+RAM    64GB (4 DIMMs, 60Gi usable, no swap)
+GPU    RTX 3070 8GB (NVIDIA nvidia-open-dkms)
 DISK   2x1TB NVMe: root=LS nvme1n1p2 "/", data=Corsair MP700 nvme0n1
 MON    DP-0 3440x1440@165Hz
 NET    wlan0 + tailscale0
