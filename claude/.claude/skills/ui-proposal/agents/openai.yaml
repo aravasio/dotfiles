@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI proposals"
+  short_description: "Prototype in product context and verify visual fidelity"
+  default_prompt: "Use $ui-proposal to create or verify a UI proposal in this product using its real components and complete screen context."
