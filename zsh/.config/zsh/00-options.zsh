@@ -6,7 +6,6 @@ SAVEHIST=200000
 
 setopt EXTENDED_HISTORY          # timestamps
 setopt SHARE_HISTORY             # live-share between open shells
-setopt INC_APPEND_HISTORY
 setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_IGNORE_SPACE         # " cmd" stays out of history
