@@ -5,12 +5,12 @@
 
 [core]
 	# delta when available, plain less otherwise (so git never breaks)
-	pager = if command -v delta >/dev/null 2>&1; then delta; else less -R; fi
+	pager = "if command -v delta >/dev/null 2>&1; then delta; else less -R; fi"
 	editor = nvim
 	excludesfile = ~/.gitignore_global
 
 [interactive]
-	diffFilter = if command -v delta >/dev/null 2>&1; then delta --color-only; else cat; fi
+	diffFilter = "if command -v delta >/dev/null 2>&1; then delta --color-only; else cat; fi"
 
 [delta]
 	features = monokai-boosted
